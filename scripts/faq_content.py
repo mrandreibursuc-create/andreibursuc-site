@@ -34,11 +34,15 @@ FAQ=[
  'Oui. La section Éducation médicale propose des explorateurs des nerfs, des fascicules intraneuraux, des blocs moteurs et des muscles en échographie. Ils sont destinés à l’apprentissage et ne remplacent pas une évaluation médicale.',
  'Yes. The Medical education section offers nerve, intraneural fascicle, motor block and muscle ultrasound explorers. They support learning and do not replace a medical assessment.',None,None)
 ]
+def clinic_links(clinic):
+ return f"""<a href="{e(clinic['website'])}">{e(clinic['website'].split('//')[-1].rstrip('/'))}</a><br><a href="mailto:{e(clinic['email'])}">{e(clinic['email'])}</a>"""
+
 def cards(lang,clinic,items):
  fr=lang=='fr';out=''
  for key,qf,qe,af,ae,url,label in items:
   answer=(af if fr else ae).format(**clinic)
   source=f'<small class="faq-source">Source : <a href="{url}">{label}</a></small>' if url else ''
+  if key=='montreal': source='<p>'+clinic_links(clinic)+'</p>'+source
   out+=f'<details id="{key}"><summary>{e(qf if fr else qe)}</summary><div class="faq-answer"><p>{e(answer)}</p>{source}</div></details>'
  return out
 
