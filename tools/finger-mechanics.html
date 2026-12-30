@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finger mechanics · Dr Andrei Bursuc</title>
+<meta name="description" content="Explore index finger anatomy, muscle actions and spasticity with an interactive bilingual teaching model.">
+<style>
+:root{--ink:#112d45;--muted:#53697c;--blue:#2056b0;--line:#d9e2eb;--pale:#eff5fc;--tone:var(--blue)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fb;color:var(--ink);font:1rem/1.45 Arial,Helvetica,sans-serif}
+h1,h2,h3,p{margin:0}
+a{color:var(--blue)}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,a,select{touch-action:manipulation}
+button,.btn,select{background:white;border:1px solid var(--line);border-radius:9px;min-height:39px;font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 13px;line-height:1.25}
+button:hover,.btn:hover,select:hover{background:#eff4fa}
+button:focus-visible,select:focus-visible,canvas:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #6cb5ff;outline-offset:3px}
+svg{width:19px;height:19px;flex:none;vertical-align:middle}
+.wrap{width:min(94%,1370px);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.toolbar,.row,.line,.brand,.languages,.title,.player,.nav,.state{display:flex;align-items:center;gap:12px}
+header .wrap,.toolbar,.line,.title{justify-content:space-between}
+header .wrap{height:76px}
+.brand{font-weight:700;text-decoration:none;color:var(--ink);line-height:1.32}
+.brand span:first-child{background:var(--ink);color:white;border-radius:50%;font:22px Georgia,serif;width:44px;height:44px;display:grid;place-items:center}
+.brand small{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.095em;font-weight:400;display:block;margin-top:2px}
+.nav{gap:22px}
+.nav>a{font-size:.92rem;color:var(--muted);text-decoration:none}
+.nav>a:hover{text-decoration:underline}
+.languages{gap:3px;border:1px solid var(--line);border-radius:10px;padding:3px}
+.languages button{border:0;min-height:29px;font-size:.81rem;padding:4px 10px;border-radius:6px;color:var(--muted)}
+.languages .on,.primary{background:var(--blue);color:white;border-color:transparent}
+.primary:hover,.languages .on:hover{background:#17438a}
+.title{margin:30px auto 24px}
+.eyebrow{text-transform:uppercase;letter-spacing:.145em;font-size:.76rem;font-weight:700;color:var(--blue);margin-bottom:5px}
+h1{font:normal clamp(2.45rem,4.1vw,3.55rem)/1.1 Georgia,serif;letter-spacing:-.04em}
+h1 em{color:var(--blue);font-style:normal}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(366px,32%,430px);gap:20px}
+section,.panel{background:white;border-radius:17px;border:1px solid var(--line);box-shadow:0 4px 16px #102c4605;min-width:0}
+.viewer{display:flex;flex-direction:column;overflow:hidden}
+.stage{position:relative;background:radial-gradient(ellipse at 45% 52%,#213f59,#0e2439 82%);flex:1;min-height:clamp(410px,49vh,620px);color:#fff;isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#a0c0e425 .9px,transparent 1px) center/23px 23px;pointer-events:none}
+canvas{position:absolute;inset:0;height:100%;width:100%;touch-action:none;cursor:grab;outline-offset:-4px!important}
+canvas:active{cursor:grabbing}
+.stage .toolbar{position:absolute;left:18px;right:18px;top:17px;pointer-events:none}
+.toolbar>*{pointer-events:auto}
+.stage button,.stage select,.stage .btn{border-color:#ffffff38;color:white;background:#ffffff0a;backdrop-filter:blur(10px);font-size:.875rem;font-weight:500;min-height:36px}
+.stage button:hover,.stage .btn:hover,.stage select:hover{background:#ffffff22}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:right 16px center,right 11px center;padding-right:30px}
+select:hover{background-color:#eff4fa;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:right 16px center,right 11px center}
+.stage select{appearance:auto;padding-right:8px}
+option{color:var(--ink);background:white}
+.stage .btn{position:relative;gap:9px;padding:8px 12px;cursor:pointer}
+.btn select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.btn:focus-within{outline:2px solid #8bc1ff}
+.btn svg:last-of-type{width:15px;height:15px}
+.square{padding:7px;min-width:37px}
+.row{gap:9px}
+#layers{position:absolute;top:62px;right:18px;width:202px;background:#fff;color:var(--ink);border-radius:10px;z-index:4;padding:9px;box-shadow:0 7px 30px #00182d44}
+#layers label{display:flex;align-items:center;gap:9px;padding:7px;font-size:.91rem;cursor:pointer}
+input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;margin:0}
+.stage .bottom{bottom:15px;top:auto;gap:8px}
+.hint{font-size:.85rem;color:#c4d6e6;display:flex;align-items:center;gap:8px;pointer-events:none}
+.zoom{display:flex;gap:5px}
+.player{padding:19px 22px;gap:15px}
+#play{background:var(--blue);color:white;width:44px;height:44px;flex:none;border:none;border-radius:50%}
+#play:hover{background:#133f91}
+#scrub{flex:1;min-width:46px}
+output{font-size:.9rem;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+#pct{min-width:40px;text-align:right}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 15px}
+.tabs button{border:0;border-radius:0;flex:1;white-space:nowrap;background:transparent;padding:18px 6px;font-size:.95rem;color:var(--muted);position:relative}
+.tabs .on,.tabs button:hover{color:var(--blue)}
+.tabs .on:after{content:"";position:absolute;bottom:-1px;height:3px;left:5%;right:5%;background:currentColor;border-radius:2px}
+.content{padding:21px 23px}
+h2{font-size:1.1rem;letter-spacing:-.02em}
+.textbtn{color:var(--blue);background:none;border:0;min-height:29px;font-size:.88rem;padding:4px 7px}
+.control{margin-top:17px}
+.control label{display:flex;gap:9px;align-items:center;font-size:.94rem;font-weight:600;cursor:pointer}
+.control label small{font-size:.84rem;color:var(--muted);font-weight:400}
+.swatch{width:12px;height:12px;border-radius:50%;background:var(--tone);border:1px solid #0001;flex:none}
+.control output{font-size:.875rem;font-weight:600}
+input[type=range]{display:block;width:100%;border:0;margin:5px 0 0;appearance:none;background:linear-gradient(to right,var(--tone) 0 var(--pct),#e4eaf0 var(--pct) 100%) no-repeat center/100% 6px;border-radius:20px;height:24px;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:18px;width:18px;border-radius:50%;border:3px solid var(--tone);background:#fff;box-shadow:0 1px 3px #00142b30}
+input[type=range]::-moz-range-thumb{height:13px;width:13px;border-radius:50%;border:3px solid var(--tone);background:white}
+#scrub{margin:0}
+.note{background:var(--pale);border-radius:11px;padding:14px 16px;margin-top:19px;color:#264769;font-size:.9rem;line-height:1.43}
+.note b{display:flex;gap:8px;align-items:center;color:var(--blue);font-size:.91rem;margin-bottom:5px}
+.note svg{width:17px}
+.sub{font-size:.9rem;color:var(--muted);margin:8px 0 14px}
+.wide{width:100%}
+.runs{display:flex;gap:10px;margin:16px 0 12px}
+.runs button{flex:1;padding:9px 6px;font-size:.89rem}
+.result{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:10px;padding:10px 2px;text-align:center}
+.result small{font-size:.78rem;color:var(--muted);display:block}
+.result strong{font-size:1.08rem}
+.result div+div{border-left:1px solid var(--line)}
+.state{font-size:.87rem;color:var(--blue);margin-top:11px;font-weight:600;min-height:21px}
+footer{display:flex;justify-content:space-between;gap:16px;padding:18px 2px 25px;color:var(--muted);font-size:.84rem}
+footer button{text-align:right;padding:0!important;min-height:auto!important}
+dialog{color:var(--ink);max-width:min(92vw,650px);border-radius:18px;border:0;padding:26px;max-height:85dvh}
+dialog::backdrop{background:#06213c88}
+dialog h2{font:2rem Georgia,serif}
+dialog h3{font-size:1rem;margin:20px 0 5px}
+dialog p,dialog li{color:#324e64;font-size:1rem;margin-bottom:8px}
+dialog ul{padding-left:19px}
+dialog .line{position:sticky;top:-26px;background:#fff;padding:12px 0;z-index:3}
+[hidden]{display:none!important}
+body.focus header,body.focus .title,body.focus footer,body.embed header,body.embed .title{display:none}
+body.focus .wrap,body.embed .wrap{width:98%}
+body.focus main,body.embed main{margin-top:1vh;min-height:98dvh}
+body.embed .stage{min-height:380px}
+@media(max-width:1050px){.wrap{width:96%}main{gap:13px;grid-template-columns:minmax(0,1fr) 350px}.content{padding:18px}.nav{gap:14px}.player{gap:10px;padding:16px}.control label{gap:7px}.control label small{font-size:.8rem}.hint{font-size:.78rem}}
+@media(max-width:830px){main{grid-template-columns:100%}.wrap{width:min(94%,710px)}.nav>a,.brand small{display:none}.title{margin:19px auto 16px}.stage{min-height:0;height:clamp(300px,53vw,440px);flex:auto}.viewer{align-self:start}.nav{gap:8px}.control{margin-top:13px}header .wrap{height:64px}.stage .toolbar{left:11px;right:11px;top:11px}.stage .bottom{top:auto;bottom:10px}.content{padding:16px 19px}.tabs button{padding:15px 6px}body.focus main,body.embed main{min-height:0}.panel{align-self:start}.viewer{position:sticky;top:0;z-index:2}.brand span:first-child{width:37px;height:37px;font-size:19px}body.embed .stage{min-height:0}}
+@media(max-width:560px){.wrap{width:95%}.title{margin:15px auto}.eyebrow{font-size:.69rem;margin-bottom:4px}h1{font-size:clamp(1.68rem,7.4vw,2.4rem)}.brand{font-size:.89rem;gap:8px}.languages button{padding:3px 7px}#guide span,#reset span,.hint span,#laybtn span{display:none}.stage{height:clamp(238px,35svh,355px)}.stage button,.stage .btn{font-size:.8rem;min-height:33px;padding:6px 9px}.stage .square{min-width:32px;padding:5px}.player{padding:11px;gap:9px;flex-wrap:wrap}.player select{max-width:44%;font-size:.84rem;padding-left:9px}#play{width:36px;height:36px}#pct{font-size:.82rem;min-width:31px}.nav{gap:5px}#guide,#reset{padding:7px;min-height:35px}.tabs button{font-size:.89rem}.tabs{padding:0 6px}.content{padding:15px}.control label{flex-wrap:wrap;gap:6px}.control label small{font-size:.78rem}.control label,.control output{font-size:.89rem}.line{gap:6px}.note{font-size:.88rem}.stage .hint{font-size:.75rem}footer{flex-direction:column;gap:9px}footer button{align-self:start}#layers{top:49px;right:11px}#layers label{padding:5px}dialog{padding:18px}.viewer{border-radius:13px}main{gap:12px}}
+@media(max-height:660px){.viewer{position:relative}.stage{min-height:0}main{align-items:stretch}.viewer{align-self:stretch}.stage{flex-basis:300px}}
+
+.readout{display:flex;align-items:center;justify-content:space-evenly;min-height:81px;gap:8px;padding:8px 10px}
+.readout span{color:var(--muted);font-size:.87rem;text-align:center;flex:1}
+.readout span+span{border-left:1px solid var(--line)}
+.readout b{color:var(--ink);margin-left:7px;font-size:1.08rem;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.readout{min-height:58px}.readout b{font-size:.95rem;margin-left:4px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="https://andreibursuc.com/"><span>AB</span><span>Dr Andrei Bursuc<small id="profession"></small></span></a><nav class="nav"><a id="edu"></a><button id="guide"></button><div class="languages"><button id="fr" lang="fr">FR</button><button id="en" lang="en">EN</button></div></nav></div></header>
+<div class="wrap">
+<div class="title"><div><p class="eyebrow" id="category"></p><h1 id="heading"></h1></div><button id="reset"></button></div>
+<main>
+<section class="viewer">
+<div class="stage">
+<canvas id="canvas" tabindex="0"></canvas>
+<div class="toolbar"><label class="btn"><i id="cube"></i><span id="viewName"></span><i id="chev"></i><select id="view"></select></label><div class="row"><button id="laybtn" aria-expanded="false" aria-controls="layers"></button><button class="square" id="focus"></button></div></div>
+<div id="layers" hidden></div>
+<div class="toolbar bottom"><div class="hint" id="hint"></div><div class="zoom"><button class="square" id="minus"></button><button class="square" id="plus"></button><button class="square" id="home"></button></div></div>
+</div>
+<div id="readout" class="readout" hidden></div><div class="player" id="player"><button id="play"></button><select id="movement"></select><input id="scrub" type="range" min="0" max="100"><output id="pct" for="scrub"></output></div>
+</section>
+<section class="panel"><div class="tabs"><button id="muscle"></button><button id="stretch"></button><button id="joint"></button></div><div class="content" id="controls"></div></section>
+</main>
+<footer><span id="disclaimer"></span><button id="sources" class="textbtn"></button></footer>
+</div>
+<dialog id="info"><div class="line"><h2 id="dtitle"></h2><button class="square" id="close"></button></div><div id="explain"></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),rad=Math.PI/180
+let fr=new URLSearchParams(location.search).get('lang')==='fr'
+const t=(a,b)=>fr?b:a
+
+const paths={
+ cube:'M12 2 22 7.5V17L12 22 2 17V7.5Z M2 7.5 12 13 22 7.5 M12 13V22 M7 5 17 10',
+ chev:'M5 9 12 16 19 9',layers:'M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12M2 17 12 22 22 17',
+ reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',plus:'M5 12H19 M12 5V19',minus:'M5 12H19',close:'M5 5 19 19M19 5 5 19',
+ focus:'M9 3H3V9 M15 3H21V9 M9 21H3V15 M15 21H21V15',exit:'M3 9H9V3M15 3V9H21M3 15H9V21M15 21V15H21',
+ play:'M7 4 20 12 7 20Z',pause:'M7 5H10V19H7ZM15 5H18V19H15Z',
+ rotate:'M3 12C3 5 21 5 21 12S3 19 3 12M3 12 1 8M3 12 7 10M12 2V6M12 18V22',
+ book:'M12 6Q7 3 2 5V19Q7 17 12 20 17 17 22 19V5Q17 3 12 6V20',
+ bulb:'M9 17C9 14 5 13 5 9a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21H14',
+ center:'M12 2V5M12 19V22M2 12H5M19 12H22M20 12a8 8 0 1 0 -16 0a8 8 0 1 0 16 0M14 12a2 2 0 1 0 -4 0a2 2 0 1 0 4 0'
+}
+const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(['play','pause'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
+function button(id,n,name,show=false){let b=$(id);b.title=name;b.setAttribute('aria-label',name);b.innerHTML=icon(n)+(show?'<span>'+name+'</span>':'')}
+const colors=['#df504d','#e59025','#258dde','#148e7f','#9061ce']
+const labels=()=>['MCP',t('PIP','IPP'),t('DIP','IPD')]
+const muscles=()=>[['FDS',t('Superficial flexor','Fléchisseur superficiel')],['FDP',t('Deep flexor','Fléchisseur profond')],['EDC / EIP',t('Extensors','Extenseurs')],[t('LUM','LOM'),t('Lumbrical','Lombrical')],['INT',t('Interossei','Interosseux')]]
+const movements=()=>[t('Full fist','Poing fermé'),t('Hook fist','Crochet'),t('Straight fist','Poing droit'),t('Intrinsic plus','Intrinsèque +'),t('Extension','Extension'),t('FDS only','FDS isolé'),t('FDP only','FDP isolé'),t('Custom','Sur mesure')]
+const patterns=[[80,92,0,16,22],[80,99,75,0,0],[100,3,0,24,49],[0,0,0,80,100],[0,0,85,15,20],[100,0,0,0,0],[0,100,0,0,0]]
+const limits=[[-25,90],[-12,105],[-10,75]]
+function posture(m){
+ const [s,d,e,l,i]=m.map(x=>x/100)
+ return [8+35*s+34*d-92*e+36*l+52*i,10+66*s+55*d-29*e-23*l-18*i,5+70*d-18*e-13*l-10*i].map((v,k)=>clamp(v,k===0?-20:0,limits[k][1]))
+}
+let mode=0,move=0,power=47,act=[],angles=[],custom=[],preset=0,slow=10,gap=40,phase='',run=0,playing=false,held=-1
+const layers=[true,true,true,true]
+const views=()=>[t('Lateral view','Vue latérale'),t('Dorsal view','Vue dorsale'),t('Palmar view','Vue palmaire'),t('Oblique view','Vue oblique'),t('Free rotation','Rotation libre')]
+let roll=-9,yaw=0,zoom=1,view=0
+const choices=(arr,s)=>arr.map((v,i)=>'<option value="'+i+'" '+(i===s?'selected':'')+'>'+v+'</option>').join('')
+function localize(){
+ try{const url=new URL(location.href);url.searchParams.set('lang',fr?'fr':'en');history.replaceState(null,'',url)}catch{}
+ $('movement').innerHTML=choices(movements(),move)
+ document.documentElement.lang=fr?'fr':'en'
+ $('profession').textContent=t('Physical medicine & rehabilitation','Médecine physique et réadaptation')
+ $('edu').textContent=t('Medical education','Éducation médicale')
+ $('edu').href='https://andreibursuc.com/'+(fr?'':'en/')+'education/'
+ $('category').textContent=t('Neuro-orthopaedics','Neuro-orthopédie')
+ let title=t('Finger mechanics','Mécanique du doigt')
+ $('heading').innerHTML=title+'<em>.</em>';document.title=title+' · Dr Andrei Bursuc'
+ for(let id of ['fr','en']){let on=id===(fr?'fr':'en');$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on)}
+ button('guide','book',t('Guide','Guide'),true);button('reset','reset',t('Reset','Réinitialiser'),true)
+ button('laybtn','layers',t('Layers','Calques'),true);button('close','close',t('Close','Fermer'))
+ button('minus','minus',t('Zoom out','Éloigner'));button('plus','plus',t('Zoom in','Rapprocher'));button('home','center',t('Reset view','Recentrer'))
+ $('chev').innerHTML=icon('chev');$('cube').innerHTML=icon('cube')
+ $('canvas').setAttribute('aria-label',t('3D index finger. Drag or use arrow keys to rotate.','Index en 3D. Glissez ou utilisez les flèches pour pivoter.'))
+ $('hint').innerHTML=icon('rotate')+t('Drag to rotate','Glisser pour pivoter')
+ $('layers').innerHTML=[t('Bones','Os'),t('Muscles & tendons','Muscles et tendons'),t('Pulleys','Poulies'),t('Joint labels','Angles articulaires')].map((s,i)=>'<label><input type="checkbox" data-layer="'+i+'" '+(layers[i]?'checked':'')+'>'+s+'</label>').join('')
+ $('view').setAttribute('aria-label',t('View','Vue'));setViewLabel()
+ $('movement').setAttribute('aria-label',t('Movement','Mouvement'));$('scrub').setAttribute('aria-label',t('Movement intensity','Intensité du mouvement'))
+ $('disclaimer').textContent=t('Illustrative teaching model. Angles are simulated and have no diagnostic value.','Modèle pédagogique. Les angles simulés n’ont aucune valeur diagnostique.')
+ $('sources').textContent=t('Model & references','Modèle et références')
+ focusLabel();panel();sync()
+}
+function focusLabel(){let on=document.body.classList.contains('focus');button('focus',on?'exit':'focus',on?t('Exit focus mode','Quitter le mode présentation'):t('Presentation mode','Mode présentation'))}
+function setViewLabel(){$('viewName').textContent=views()[view];$('view').innerHTML=choices(views(),view)}
+function control(id,name,min,max,value,unit,color,extra=''){
+ return '<div class="control" style="--tone:'+color+'"><div class="line"><label for="'+id+'">'+(extra?'<span class="swatch"></span>':'')+name+(extra?'<small>'+extra+'</small>':'')+'</label><output id="'+id+'out" for="'+id+'">'+value+unit+'</output></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+value+'"></div>'
+}
+const note=(title,body)=>'<div class="note"><b>'+icon('bulb')+title+'</b>'+body+'</div>'
+function panel(){
+ $('player').hidden=mode!==0;$('readout').hidden=mode===0
+ let names=[t('Muscles','Muscles'),t('Spasticity','Spasticité'),t('Joints','Articulations')]
+ ;['muscle','stretch','joint'].forEach((id,i)=>{$(id).textContent=names[i];$(id).classList.toggle('on',mode===i);$(id).setAttribute('aria-pressed',mode===i)})
+ let h=''
+ if(mode===0){
+ h='<div class="line"><h2>'+t('Muscle activation','Activation musculaire')+'</h2><button class="textbtn" id="relax">'+t('Relax all','Tout relâcher')+'</button></div>'+muscles().map(([n,x],i)=>control('m'+i,n,0,100,act[i],'%',colors[i],x)).join('')+'<div id="insight"></div>'
+ }else if(mode===1){
+ h='<h2>'+t('Passive PIP extension','Extension passive de l’IPP')+'</h2><p class="sub">'+t('Start at 90° of flexion. Keep the MCP and DIP still. Compare the two speeds.','Départ à 90° de flexion. La MCP et l’IPD restent fixes. Comparez les deux vitesses.')+'</p><select class="wide" id="case" aria-label="'+t('Scenario','Scénario')+'">'+choices([t('Mixed limitation','Limitation mixte'),t('Dynamic catch','Accrochage dynamique'),t('Fixed limitation','Limitation fixe'),t('Full passive range','Amplitude complète'),t('Custom','Sur mesure')],preset)+'</select>'+
+ control('slow',t('Residual flexion at slow speed','Flexion résiduelle à vitesse lente'),0,70,slow,'°','#2056b0')+control('gap',t('Additional flexion at catch','Flexion supplémentaire à l’accrochage'),0,85-slow,gap,'°','#cf5940')+
+ '<div class="runs"><button id="v1">'+icon('play')+t('Slow · V1','Lent · V1')+'</button><button class="primary" id="v3">'+icon('play')+t('Fast · V3','Rapide · V3')+'</button></div><div class="result" id="results"></div><div class="state" aria-live="polite" id="status"></div><div id="insight"></div>'
+ }else{
+ h='<h2>'+t('Joint position','Position articulaire')+'</h2><p class="sub">'+t('Set each angle independently. Negative values indicate hyperextension.','Réglez chaque angle séparément. Une valeur négative indique une hyperextension.')+'</p><select class="wide" id="pose" aria-label="'+t('Posture','Posture')+'">'+choices(poseNames(),held+1)+'</select>'+labels().map((n,i)=>control('j'+i,n,...limits[i],Math.round(angles[i]),'°','#2056b0')).join('')+'<div id="insight"></div>'
+ }
+ $('controls').innerHTML=h
+ document.querySelectorAll('.control input').forEach(styleSlider)
+ if(!mode)$('relax').onclick=()=>{stop();power=0;move=0;applyMove();sync()}
+ if(mode===1){
+ $('case').onchange=e=>{stop();preset=+e.target.value;if(preset<4)[slow,gap]=[[10,40],[0,55],[40,0],[0,0]][preset];startTest();panel();sync()}
+ $('v1').onclick=()=>test(false);$('v3').onclick=()=>test(true)
+ }
+ if(mode===2)$('pose').onchange=e=>{stop();held=+e.target.value-1;if(held>=0)angles=poses[held].slice();sync()}
+ insight()
+}
+const poses=[[0,0,0],[72,0,0],[-20,80,50],[12,70,-10],[8,-12,45],[5,0,50],[45,80,60]]
+const poseNames=()=>[t('Manual','Manuel'),t('Neutral','Neutre'),t('Intrinsic plus','Intrinsèque +'),t('Claw posture','Griffe'),t('Boutonnière','Boutonnière'),t('Swan neck','Col de cygne'),t('Mallet finger','Doigt en maillet'),t('Flexed finger','Doigt fléchi')]
+function insight(k=-1){
+ let title=t('Teaching point','Point clé'),msg
+ if(mode===0){
+ msg=[t('FDS flexes the PIP and MCP. Its two slips insert on the middle phalanx, so it cannot directly flex the DIP.','Le FDS fléchit l’IPP et la MCP. Ses deux bandelettes se fixent sur la phalange moyenne. Il ne fléchit donc pas directement l’IPD.'),t('FDP reaches the distal phalanx. It flexes the DIP as well as the PIP and MCP.','Le FDP se termine sur la phalange distale. Il fléchit l’IPD, l’IPP et la MCP.'),t('EDC and EIP extend the MCP. The extensor expansion transmits force to both interphalangeal joints.','Les extenseurs redressent la MCP. L’appareil extenseur transmet la force aux deux articulations interphalangiennes.'),t('The first lumbrical arises from the FDP tendon. It flexes the MCP and assists IP extension through the extensor expansion.','Le premier lombrical naît du tendon du FDP. Il fléchit la MCP et contribue à l’extension des IP par l’appareil extenseur.'),t('Interossei flex the MCP and assist IP extension. Their side-to-side actions are omitted here.','Les interosseux fléchissent la MCP et participent à l’extension des IP. Leurs actions latérales ne sont pas représentées.')][k]
+ if(!msg&&(move===5||move===6))return insight(move-5)
+ if(!msg)msg=move===3?t('Watch the MCP flex while both IP joints straighten. This pattern illustrates intrinsic muscle action.','Observez la flexion de la MCP et l’extension des deux IP sous l’action des intrinsèques.'):t('Try FDS only, then FDP only. Which muscle can bend the fingertip? Follow the gold tendon to its insertion on the distal phalanx.','Comparez le FDS isolé au FDP isolé. Lequel fléchit le bout du doigt ? Suivez le tendon doré jusqu’à la phalange distale.')
+ }else if(mode===1){
+ $('results').innerHTML=[[t('Slow · R2','Lent · R2'),slow+'°'],[t('Catch · R1','Arrêt · R1'),gap?(slow+gap)+'°':'—'],[t('Gap','Écart'),gap?gap+'°':'—']].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')
+ $('status').textContent=phase==='fast'?(gap?t('V3 · Catch','V3 · Accrochage'):t('V3 · No catch','V3 · Sans accrochage')):phase==='slow'?t('V1 · Passive limit','V1 · Limite passive'):phase==='moving'?t('Extending…','Extension…'):t('Ready at 90°','Prêt à 90°')
+ msg=gap?t('The fast stretch elicits a catch. The gap is the absolute difference in residual flexion. ','L’étirement rapide provoque un accrochage. L’écart est la différence absolue de flexion résiduelle. '):t('No catch is simulated, so R1 is undefined. ','Aucun accrochage simulé. R1 est donc indéfini. ')
+ msg+=slow?t('Some restriction persists at slow speed. This alone cannot establish its cause.','Une limitation persiste à basse vitesse. Sa cause reste à préciser.'):t('Slow extension reaches neutral.','L’extension lente atteint la position neutre.')
+ }else{
+ msg=[t('All three joints are at zero. Flex the PIP while keeping the DIP neutral to isolate the middle joint.','Les trois angles sont nuls. Fléchissez l’IPP en gardant l’IPD neutre pour isoler l’articulation du milieu.'),t('MCP flexion with IP extension illustrates an intrinsic-plus posture.','La flexion de la MCP avec extension des IP illustre la posture intrinsèque plus.'),t('MCP hyperextension with IP flexion is the opposite of an intrinsic-plus posture.','L’hyperextension de la MCP avec flexion des IP est l’inverse de la posture intrinsèque plus.'),t('The PIP is flexed and the DIP is hyperextended. Compare with swan neck.','L’IPP est fléchie et l’IPD en hyperextension. Comparez avec le col de cygne.'),t('The PIP is hyperextended and the DIP is flexed. Compare with boutonnière.','L’IPP est en hyperextension et l’IPD fléchie. Comparez avec la boutonnière.'),t('The distal phalanx droops at the DIP. This pose illustrates an extension lag.','La phalange distale tombe en flexion. Cette posture illustre un déficit d’extension de l’IPD.'),t('A flexed finger at rest does not establish spasticity. Compare passive motion at different speeds.','Un doigt fléchi au repos ne suffit pas pour conclure à une spasticité. Comparez les vitesses d’étirement passif.')][held]||t('These are imposed positions. They illustrate finger shape without predicting muscle activity or the cause of a deformity.','Ces positions sont imposées. Elles illustrent la forme du doigt sans prédire l’activité musculaire ni la cause d’une déformation.')
+ }
+ $('insight').innerHTML=note(title,msg)
+}
+function styleSlider(input){input.style.setProperty('--pct',100*(+input.value- +input.min)/(+input.max- +input.min)+'%')}
+function setSlider(id,val,unit){$(id).value=val;styleSlider($(id));$(id+'out').textContent=val+unit}
+function sync(k=-1){
+ if(!playing||$('movement').value!=move)$('movement').innerHTML=choices(movements(),move)
+ $('scrub').value=power;styleSlider($('scrub'));$('pct').textContent=power+'%'
+ button('play',playing?'pause':'play',playing?t('Pause','Pause'):t('Play movement','Animer le mouvement'))
+ if(mode===0)act.forEach((a,i)=>setSlider('m'+i,a,'%'))
+ if(mode===2){angles.forEach((a,i)=>setSlider('j'+i,Math.round(a),'°'));$('pose').value=held+1}
+ insight(k);paint()
+}
+function stop(){cancelAnimationFrame(run);run=0;playing=false}
+function startTest(){phase='';angles=[25,90,15]}
+function switchTab(i){
+ const hash=['#muscles','#spasticity','#joints'][i]
+ if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
+ stop()
+ if(i!==mode){mode=i;held=-1;if(!i)angles=posture(act);if(i===1)startTest()}
+ else if(i===1)startTest()
+ panel();sync()
+}
+function applyMove(){act=(patterns[move]||custom).map(x=>Math.round(x*power/100));angles=posture(act)}
+function test(fast){
+ stop();startTest();phase='moving';sync()
+ let start=performance.now(),end=slow+(fast?gap:0)
+ function frame(now){
+ let u=clamp((now-start)/(fast?450:2750),0,1)
+ angles[1]=90+(end-90)*u;paint()
+ if(u<1)run=requestAnimationFrame(frame);else{phase=fast?'fast':'slow';insight()}
+ }
+ run=requestAnimationFrame(frame)
+}
+$('controls').oninput=e=>{
+ let id=e.target.id,v=+e.target.value,k=+id[1]
+ if(e.target.type!=='range')return
+ stop()
+ if(mode===0){act[k]=v;custom=act.slice();power=100;move=7;angles=posture(act)}
+ if(mode===1){
+ if(id==='slow')slow=v;else gap=v
+ gap=Math.min(85-slow,gap);preset=4;$('case').value=4;$('gap').max=85-slow
+ setSlider('gap',gap,'°');setSlider('slow',slow,'°');startTest()
+ }
+ if(mode===2){angles[k]=v;held=-1}
+ sync(k)
+}
+$('movement').onchange=e=>{
+ stop();move=+e.target.value
+ if(move===7)custom=act.slice()
+ power=100;applyMove();switchTab(0)
+}
+$('scrub').oninput=e=>{stop();power=+e.target.value;applyMove();if(mode!==0)switchTab(0);else sync()}
+$('play').onclick=()=>{
+ if(playing){stop();sync();return}
+ if(mode!==0)switchTab(0)
+ if(!power||power===100)power=0
+ if(move===7&&!custom.some(Boolean))move=0
+ let start=performance.now()-power*22;playing=true;sync()
+ function tick(now){
+ let u=clamp((now-start)/2200,0,2);power=Math.round(100*(1-Math.abs(u-1)))
+ applyMove()
+ if(u<2)run=requestAnimationFrame(tick);else playing=false
+ sync()
+ }
+ run=requestAnimationFrame(tick)
+}
+;['muscle','stretch','joint'].forEach((id,i)=>$(id).onclick=()=>switchTab(i))
+$('fr').onclick=()=>{fr=true;localize()};$('en').onclick=()=>{fr=false;localize()}
+$('focus').onclick=()=>{document.body.classList.toggle('focus');focusLabel()}
+function showLayers(on){$('layers').hidden=!on;$('laybtn').setAttribute('aria-expanded',on)}
+$('laybtn').onclick=()=>showLayers($('layers').hidden)
+document.addEventListener('click',e=>{if(!e.target.closest('#laybtn,#layers'))showLayers(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('info').open){showLayers(false);document.body.classList.remove('focus');focusLabel()}})
+$('layers').onchange=e=>{layers[+e.target.dataset.layer]=e.target.checked;paint()}
+function setView(i){
+ view=i;if(i<4){roll=[-9,-90,90,-42][i];yaw=0}
+ setViewLabel();paint()
+}
+$('view').onchange=e=>setView(+e.target.value)
+$('minus').onclick=()=>{zoom=Math.max(.65,zoom/1.18);paint()};$('plus').onclick=()=>{zoom=Math.min(2.5,zoom*1.18);paint()}
+$('home').onclick=()=>{zoom=1;setView(0)}
+$('reset').onclick=()=>{stop();layers.fill(true);power=47;move=0;mode=preset=0;try{history.replaceState(null,"","#muscles")}catch{}slow=10;gap=40;zoom=1;applyMove();setView(0);localize()}
+function guide(){
+ $('dtitle').textContent=t('Teaching guide','Guide pédagogique')
+ $('explain').innerHTML=t(
+ '<h3>Trace a tendon</h3><p>Rotate the index finger by dragging vertically or horizontally. Use the view menu for a palmar or dorsal view. Hide bones or pulleys under Layers to follow the flexors.</p><p>Red shows the superficial flexor (FDS), gold the deep flexor (FDP), blue the extensor mechanism, green the first lumbrical and purple the interossei. The bands over the flexors represent pulleys.</p><h3>Compare movements</h3><p>Choose a movement below the model and press play, or adjust one muscle at a time. These sliders represent relative activation. The player returns to Muscles from other tabs.</p><h3>Demonstrate velocity dependence</h3><p>In Spasticity, compare very slow (V1) and rapid (V3) passive extension of the proximal interphalangeal joint. Wrist position is assumed constant. R2 marks the slow passive endpoint. R1 marks a catch during rapid stretch, when present. Values are degrees of flexion remaining, with neutral at 0°. A larger value means less extension.</p><p>The endpoints are user-defined examples inspired by the modified Tardieu scale. The animation pauses at the catch. It does not model release, clonus or an examination protocol. Tonic muscle activity at rest can occur separately from a velocity-dependent response.</p><h3>Model limits</h3><p>The 3D geometry is schematic. Joint rotations in Muscles use weighted activation and angle limits. Joints uses imposed positions. Tendon paths and pulleys are simplified. The model omits contact forces, wrist coupling and lateral motion. It cannot predict examination findings or treatment effects.</p>',
+ '<h3>Suivre un tendon</h3><p>Faites glisser l’index à l’écran pour le faire pivoter. Choisissez une vue palmaire ou dorsale. Masquez les os ou les poulies dans Calques pour suivre les fléchisseurs.</p><p>Le rouge indique le fléchisseur superficiel (FDS), le doré le fléchisseur profond (FDP), le bleu l’appareil extenseur, le vert le premier lombrical et le violet les interosseux. Les bandes sur les fléchisseurs représentent les poulies.</p><h3>Comparer les mouvements</h3><p>Choisissez un mouvement sous le modèle et lancez l’animation ou réglez l’activation relative des muscles séparément. Le lecteur ramène à l’onglet Muscles.</p><h3>Illustrer l’effet de la vitesse</h3><p>Dans Spasticité, comparez l’extension passive très lente (V1) et rapide (V3) de l’interphalangienne proximale. La position du poignet est considérée comme constante. R2 indique la limite passive lente et R1 l’angle d’accrochage rapide, s’il y en a un. Les angles indiquent la flexion résiduelle, le neutre valant 0°. Une valeur élevée indique une extension moindre.</p><p>Ces exemples réglables s’inspirent de l’échelle de Tardieu modifiée. L’animation s’arrête à l’accrochage. Elle ne simule ni relâchement, ni clonus, ni protocole d’examen. Une activité tonique au repos peut exister indépendamment d’une réponse à la vitesse d’étirement.</p><h3>Limites du modèle</h3><p>La géométrie 3D est schématique. L’onglet Muscles utilise une somme pondérée des activations avec des limites angulaires. L’onglet Articulations impose les positions. Les trajets tendineux et les poulies sont simplifiés. Le modèle omet les contacts, l’effet du poignet et les mouvements latéraux. Il ne prédit ni les résultats de l’examen ni les effets d’un traitement.</p>')+
+ '<h3>'+t('References','Références')+'</h3><ul>'+[
+ ['https://anatomy.ttuhscep.edu/modules/upper_limb_module/upper_limb_17.html','Texas Tech · Movements of the upper limb'],
+ ['https://www.ncbi.nlm.nih.gov/books/NBK534876/','StatPearls · Hand lumbrical muscles'],
+ ['https://www.ncbi.nlm.nih.gov/books/NBK534660/','CADTH · Tardieu Scale Score'],
+ ['https://pubmed.ncbi.nlm.nih.gov/28985544/','Marinelli et al. · Spasticity and spastic dystonia'],
+ ['https://pmc.ncbi.nlm.nih.gov/articles/PMC13063836/','AHA · Poststroke spasticity']
+ ].map(([url,n])=>'<li><a target="_blank" rel="noopener" href="'+url+'">'+n+'</a></li>').join('')+'</ul><p>'+t('Inspired by','Inspiré de')+' <a href="https://cecilqiu.com/work/finger/" target="_blank" rel="noopener">Index finger mechanics · Cecil Qiu, MD</a>.</p>'
+ $('info').showModal();$('info').scrollTop=0
+}
+$('guide').onclick=$('sources').onclick=guide;$('close').onclick=()=>$('info').close()
+// Kinematics in millimetre-like model coordinates. +Y is volar, +Z radial.
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,n)=>[a[0]*n,a[1]*n,a[2]*n]
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1))
+const canvas=$('canvas'),ctx=canvas.getContext('2d')
+let W,H,dpr,buffer,pixels,depth,S,X,Y,cr,sr,cy,sy,ct,st
+function camera([x,y,z]){
+ let a=y*cr-z*sr,b=y*sr+z*cr,c=x*cy+b*sy
+ return [c*ct-a*st,c*st+a*ct,b*cy-x*sy]
+}
+function project(p){let [x,y,z]=camera(p);return [X+x*S,Y+y*S,z]}
+function tri(a,b,c,col){
+ let dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1],det=dx*ey-dy*ex
+ if(Math.abs(det)<.001)return
+ let x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),x1=Math.min(W-1,Math.floor(Math.max(a[0],b[0],c[0])))
+ let y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),y1=Math.min(H-1,Math.floor(Math.max(a[1],b[1],c[1])))
+ let ux=ey/det,uy=-ex/det,vx=-dy/det,vy=dx/det
+ for(let y=y0;y<=y1;y++){
+ let u=(x0-a[0])*ux+(y-a[1])*uy,v=(x0-a[0])*vx+(y-a[1])*vy
+ for(let x=x0,id=y*W+x;x<=x1;x++,id++,u+=ux,v+=vx){
+ if(u<-.0001||v<-.0001||u+v>1.0001)continue
+ let z=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);if(z<=depth[id])continue
+ depth[id]=z
+ let f=a[3]+(b[3]-a[3])*u+(c[3]-a[3])*v
+ let h=a[4]+(b[4]-a[4])*u+(c[4]-a[4])*v
+ let j=id*4
+ h+=((Math.imul(id,16807)^Math.imul(id,372013)>>>4)&15)*.47-3
+ pixels[j]=col[0]*f+h;pixels[j+1]=col[1]*f+h;pixels[j+2]=col[2]*f+h+8*(1-f);pixels[j+3]=255
+ }
+ }
+}
+// Soft directional illumination, smooth normals across each anatomical surface.
+function surface(rings,col,gloss=24,closed=true){
+ let n=rings[0].length,prev
+ for(let i=0;i<rings.length;i++){
+ let row=rings[i],a=rings[i-1]||row,b=rings[i+1]||row
+ let vertices=row.map((p,j)=>{
+ let across=sub(row[j+1]||row[closed?0:j],row[j-1]||row[closed?n-1:j])
+ let normal=camera(norm(cross(across,sub(b[j],a[j]))))
+ let [x,y,z]=normal
+ let f=.52+.53*Math.max(0,-.24*x-.63*y+.74*z)+.14*Math.max(0,.65*y+.4*x)
+ let h=gloss*Math.pow(Math.max(0,-.13*x-.34*y+.93*z),22)+Math.pow(1-Math.abs(z),4)*13
+ return [...project(p),f,h]
+ })
+ if(prev)for(let j=0;j<(closed?n:n-1);j++){
+ let k=(j+1)%n
+ tri(prev[j],vertices[j],vertices[k],col);tri(prev[j],vertices[k],prev[k],col)
+ }
+ prev=vertices
+ }
+}
+function spline(points,steps){
+ let out=[]
+ for(let i=0;i<points.length-1;i++){
+ let a=points[i-1]||points[i],b=points[i],c=points[i+1],d=points[i+2]||c
+ for(let k=0;k<steps;k++){let u=k/steps;out.push(b.map((x,j)=>x+.5*u*(c[j]-a[j]+u*(2*a[j]-5*x+4*c[j]-d[j]+u*(3*x-3*c[j]+d[j]-a[j])))))}
+ }
+ return out.concat([points.at(-1)])
+}
+function tube(points,col,r,w=1,steps=4){
+ let path=spline(points,steps),side=[0,0,1]
+ let rings=path.map((p,i)=>{
+ let tangent=norm(sub(path[i+1]||p,path[i-1]||p)),down=norm(cross(side,tangent))
+ side=norm(cross(tangent,down))
+ let radius=Math.max(.04,p[3]??r)
+ return Array.from({length:14},(_,j)=>{let u=j*2*Math.PI/14;return add(p,add(mul(down,radius*Math.cos(u)),mul(side,radius*w*Math.sin(u))))})
+ })
+ surface(rings,col,49)
+}
+const profiles=[
+ [[-62,.3],[-61,6.5],[-58,7.9],[-52,6.7],[-44,5.6],[-30,5.2],[-19,5.3],[-11,6.6],[-5,8.2],[0,8.5],[4,7.2],[6.8,4.4],[7.8,.15]],
+ [[6.9,.25],[6.8,4.9],[8,7.1],[10.3,7.5],[14,6],[21,4.9],[29,4.4],[35,4.6],[39,5.7],[42,6.25],[45,5.6],[47.2,3],[47.8,.1]],
+ [[5.3,.2],[5.2,3.9],[6,5.4],[7.9,5.75],[11,4.5],[15,3.8],[20,3.7],[23,4.2],[26,4.8],[28,4.4],[29.9,2.4],[30.2,.1]],
+ [[4,.15],[4,3.4],[5.2,4.45],[7,4],[10,2.9],[14,2.5],[17,3.5],[19,3.65],[20.5,2.9],[21.6,.2]]
+]
+function model(){
+ const lengths=[0,42,26,21],org=[[0,0,0],[0,0,0]],ang=[0]
+ function p(i,x,y=0,z=0){let a=ang[i];return add(org[i],[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z])}
+ for(let i=1;i<=3;i++){ang[i]=ang[i-1]+angles[i-1]*rad;org[i+1]=p(i,lengths[i])}
+ const joints=org.slice(1,4)
+ let pts=[p(0,-62),...joints,org[4]].map(camera)
+ let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
+ let x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys)
+ S=zoom*Math.min(W/Math.max(111,x2-x1+20),(H-95*dpr)/Math.max(59,y2-y1+34))
+ X=W*.5-(x1+x2)*S*.5;Y=H*.52-(y1+y2)*S*.5
+ if(layers[0])profiles.forEach((pr,i)=>{
+ let rings=spline(pr,3).map(([x,r])=>Array.from({length:32},(_,j)=>{
+ let u=j*Math.PI/16,z=Math.sin(u),y=Math.cos(u)
+ let h=Math.max(.08,r)*(1+.017*Math.cos(3*u+x*.08)+.021*Math.sin(5*u+x*.23))
+ let groove=(i===1||i===2)?Math.max(0,(x-lengths[i]+4)/10)*Math.exp(-z*z*10):0
+ let bow=i===0?-.9*Math.sin(-x*Math.PI/62):i===1?-.65*Math.sin(x*Math.PI/42):0
+ return p(i,x-.9*groove,y*h*(1-.14*groove)+bow,z*h*(i===3?1.24:1.1))
+ }))
+ surface(rings,[242,222,186],19)
+ })
+ const red=[249,80,73],gold=[255,174,37],blue=[65,166,255],green=[32,208,171],purple=[180,125,251]
+ // Interpolate around the dorsal surface as the adjacent phalanges flex.
+ function wrap(i,offset,z=0){
+ let o=org[i],da=ang[i]-ang[i-1]
+ return Array.from({length:5},(_,k)=>{let a=ang[i-1]+da*k/4;return add(o,[-Math.sin(a)*offset,Math.cos(a)*offset,z])})
+ }
+ function palm(i,h,z=0){
+ let d=clamp(Math.tan(angles[i-1]*rad/2)*h,0,[0,12,10,4][i])
+ return [p(i-1,lengths[i-1]-d-1.5,h,z),p(i,d+1.5,h,z)]
+ }
+ if(layers[1]){
+ tube([p(0,-62,-9),p(0,-42,-8.3),p(0,-19,-8.5),...wrap(1,-10),p(1,13,-7.7),p(1,25,-6.1),p(1,33,-6.3),...wrap(2,-7.3),p(2,7,-5.6),p(2,10,-4)],blue,1.03,3.3)
+ for(let z of [-1,1]){
+ tube([p(1,10,-6,z*4),p(1,21,-4.4,z*5),p(1,33,-4.2,z*4.9),...wrap(2,-5.3,z*4.95),p(2,10,-5,z*3.5),p(2,17,-5,z*2),...wrap(3,-5.8,z*.9),p(3,6,-4.4,z*.8),p(3,8,-3.25,z*.5)],blue,.81,1.65)
+ let q=(i,x,y,v,r)=>[...p(i,x,y,v*z),r]
+ tube([q(0,-59,2,7,.2),q(0,-52,1,9,3.5),q(0,-36,1,9,5),q(0,-20,1.8,8,4.2),q(0,-8,2.5,8,2.2),q(0,0,2.3,9,1.45),q(1,10,0,8.6,1.5),q(1,16,-2.8,6.1,1.2),q(1,24,-4.6,4.4,.5)],purple,1,0.8)
+ tube([p(0,-61,13,z*1.7),p(0,-39,12.1,z*1.7),...palm(1,12.6,z*1.7),p(1,18,10,z*2.5),p(1,25,8,z*3.7),...palm(2,7.2,z*4.6),p(2,14,4.5,z*4.35),p(2,16,1.9,z*3.45)],red,1.12,1.42)
+ }
+ tube([p(0,-62,9.9),p(0,-36,9),...palm(1,9.7),p(1,17,7.6),p(1,24,7.2),...palm(2,8.6),p(2,14.5,7.1),p(2,18,6.8),...palm(3,6.3),p(3,6.7,5.5),p(3,7.5,3.1)],gold,1.49,1.72)
+ tube([[...p(0,-51,10,2),.4],[...p(0,-42,9.6,5),2.4],[...p(0,-31,8.9,6.6),3.1],[...p(0,-17,8,7.3),2.4],[...p(0,-6,7,8.1),1.3],[...p(0,0,6,9),1.15],[...p(1,11.5,3.3,9),1.18],[...p(1,18,.1,6.5),1.05],[...p(1,28,-4.4,4.65),.85]],green,1)
+ }
+ if(layers[2]){
+ for(let [i,x,w,h,v] of [[0,-4,3.6,14.8,7.5],[1,19,6,11.8,6.7],[1,27,3.1,10.2,6.1],[2,14.3,4.6,9,5.9]]){
+ let rings=Array.from({length:5},(_,k)=>Array.from({length:23},(_,j)=>{
+ let a=(j/22-.5)*Math.PI,bulge=.2*Math.sin(k*Math.PI/4)
+ return p(i,x+w*(k/4-.5),2+(h+bulge-2)*Math.cos(a),(v+bulge)*Math.sin(a))
+ }))
+ surface(rings,[178,199,210],25,false)
+ }
+ }
+ return joints.map(project)
+}
+function annotate(joints){
+ let width=W/dpr,height=H/dpr,small=width<530,fs=small?12:14,bw=small?77:94,bh=small?26:31
+ ctx.save();ctx.scale(dpr,dpr)
+ ctx.font='600 '+fs+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle'
+ let used=[]
+ for(let [i,j] of joints.entries()){
+ let x=j[0]/dpr,y=j[1]/dpr
+ if(x<0||x>width||y<0||y>height)continue
+ let best=Infinity,bx=0,by=0
+ for(let n=0;n<20;n++)for(let q=0;q<3;q++){
+ let alpha=(n-5)*Math.PI/10,d=(small?51:84)+q*(small?26:44)
+ let a=clamp(x+Math.cos(alpha)*d,bw/2+6,width-bw/2-6),b=clamp(y+Math.sin(alpha)*d,bh/2+(small?48:63),height-bh/2-(small?47:59))
+ let score=(1+Math.sin(alpha))*19+q*10+Math.abs(a-x)*.2
+ for(let u of used)if(Math.abs(u[0]-a)<bw+5&&Math.abs(u[1]-b)<bh+5)score+=10000
+ if(Math.hypot(x-a,y-b)<d*.68)score+=300
+ for(let xx=-bw/2;xx<=bw/2;xx+=bw/6)for(let yy of [-bh/2,0,bh/2])if(depth[Math.round((b+yy)*dpr)*W+Math.round((a+xx)*dpr)]>-500)score+=50
+ if(score<best){best=score;bx=a;by=b}
+ }
+ used.push([bx,by])
+ ctx.lineWidth=1;ctx.strokeStyle='#bbd2dfbb';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(bx,by);ctx.stroke()
+ ctx.fillStyle='#122a40';ctx.strokeStyle='#fff';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(x,y,4.3,0,Math.PI*2);ctx.fill();ctx.stroke()
+ ctx.fillStyle='#11293ff5';ctx.strokeStyle='#7291a8aa';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(bx-bw/2,by-bh/2,bw,bh,7);ctx.fill();ctx.stroke()
+ ctx.fillStyle='#f1f7fc';ctx.fillText(labels()[i]+'  '+Math.round(angles[i])+'°',bx,by+.6)
+ }
+ ctx.restore()
+}
+let pending=false
+function paint(){
+ if(pending)return
+ pending=true;requestAnimationFrame(()=>{
+ pending=false
+ dpr=Math.min(2,Math.max(1,1450/canvas.clientWidth),1850/Math.max(canvas.clientWidth,canvas.clientHeight))
+ let w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr)
+ if(!w||!h)return
+ if(w!==W||h!==H){W=canvas.width=w;H=canvas.height=h;buffer=ctx.createImageData(W,H);pixels=buffer.data;depth=new Float32Array(W*H)}
+ cr=Math.cos(roll*rad);sr=Math.sin(roll*rad);cy=Math.cos(yaw*rad);sy=Math.sin(yaw*rad)
+ let tilt=-13*rad;ct=Math.cos(tilt);st=Math.sin(tilt)
+ pixels.fill(0);depth.fill(-999)
+ if(mode!==0)$('readout').innerHTML=labels().map((l,i)=>'<span>'+l+'<b>'+Math.round(angles[i])+'°</b></span>').join('')
+ let j=model()
+ ctx.putImageData(buffer,0,0)
+ if(layers[3])annotate(j)
+ })
+}
+let drag=null
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,roll,yaw]}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onpointermove=e=>{
+ if(!drag)return
+ roll=drag[2]-(e.clientY-drag[1])*.75;yaw=drag[3]+(e.clientX-drag[0])*.57
+ if(view!==4){view=4;setViewLabel()}paint()
+}
+canvas.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return
+ e.preventDefault();roll+=e.key==='ArrowUp'?10:e.key==='ArrowDown'?-10:0;yaw+=e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0;setView(4)
+}
+function jump(){
+ const i=['#muscles','#spasticity','#joints'].indexOf(location.hash)
+ if(i!==-1)switchTab(i)
+}
+applyMove();localize();jump();window.addEventListener('hashchange',jump);new ResizeObserver(paint).observe(canvas)
+</script>
+</body></html>

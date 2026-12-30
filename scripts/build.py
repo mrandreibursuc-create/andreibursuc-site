@@ -11,7 +11,8 @@ TOOLS=[
  ('lower-extremity-nerve-explorer','lower-limb.html','Explorateur des nerfs du membre inférieur','Lower-limb nerve explorer','Plexus lombo-sacré, territoires et localisation.','Lumbosacral plexus, territories and localization.','FR / EN','EMG'),
  ('fascicle-explorer','fascicle.html','Explorateur des fascicules intraneuraux','Intraneural fascicle explorer','Explorer l’organisation des fascicules à l’intérieur des nerfs.','Explore the organization of fascicles within nerves.','FR / EN','EMG'),
  ('motor-block-explorer','motor-blocks.html','Explorateur des blocs moteurs','Motor block explorer','Membres supérieurs et inférieurs réunis dans un seul outil.','Upper and lower limbs together in one tool.','FR / EN','Neuro'),
- ('muscle-ultrasound','muscle-ultrasound.html','Muscles en échographie','Muscle ultrasound','Anatomie musculaire et vidéos échographiques.','Muscle anatomy and ultrasound videos.','FR / EN','Neuro')]
+ ('muscle-ultrasound','muscle-ultrasound.html','Muscles en échographie','Muscle ultrasound','Anatomie musculaire et vidéos échographiques.','Muscle anatomy and ultrasound videos.','FR / EN','Neuro'),
+ ('finger-mechanics','finger-mechanics.html','Mécanique du doigt et spasticité','Finger mechanics and spasticity','Manipulez l’index en 3D et comparez l’extension passive lente et rapide.','Move the index finger in 3D and compare slow and fast passive extension.','FR / EN','Neuro')]
 URLS=[]
 from faq_content import faq_html, faq_teaser, clinic_links
 def rel(path,target):
@@ -93,11 +94,13 @@ def education(lang):
   for slug,file,tf,te,df,de,badge,category in TOOLS:
    if category!=group:continue
    target=('education/' if fr else 'en/education/')+slug+'/index.html'
-   cards+=f'<a class="tool-card" href="{r(target)}"><span class="badge">{badge}</span><h3>{t(tf,te)}</h3><p>{t(df,de)}</p><span class="open">{t("Ouvrir l’outil","Open tool")} <span aria-hidden="true">↗</span></span></a>'
+   href=r('tools/'+file)+'?lang='+lang if slug=='finger-mechanics' else r(target)
+   cards+=f'<a class="tool-card" href="{href}"><span class="badge">{badge}</span><h3>{t(tf,te)}</h3><p>{t(df,de)}</p><span class="open">{t("Ouvrir l’outil","Open tool")} <span aria-hidden="true">↗</span></span></a>'
   sections+=f'<section class="section compact wrap"><div class="section-head"><div><p class="eyebrow">{t("Outils interactifs","Interactive tools")}</p><h2>{"EMG" if group=="EMG" else t("Neuro-orthopédie","Neuro-orthopaedics")}</h2></div></div><div class="tool-grid">{cards}</div></section>'
  body=f'''<main id="main"><section class="edu-hero"><div class="wrap"><p class="eyebrow">{t('Professionnels de santé · Étudiants','Healthcare professionals · Students')}</p><h1>{t('Éducation médicale.','Medical education.')}</h1><p>{t('Explorer les nerfs, les territoires moteurs et l’anatomie échographique avec les outils du Dr Andrei Bursuc.','Explore nerves, motor territories and ultrasound anatomy with Dr Andrei Bursuc’s tools.')}</p></div></section>{sections}<section class="section soft"><div class="wrap video-row"><div><p class="eyebrow">{t('Vidéothèque','Video library')}</p><h2>{t('L’anatomie en images.','Anatomy in view.')}</h2><p>{t('Vidéos éducatives en anatomie échographique, localisation clinique et techniques interventionnelles. Pour toute réutilisation pédagogique, citez la chaîne et le lien de la vidéo originale.','Educational videos on ultrasound anatomy, clinical localization and interventional techniques. When reusing videos for teaching, credit the channel and link to the original video.')}</p></div><a class="button" href="{D['youtube']}">{t('Voir les vidéos sur YouTube','Watch on YouTube')} ↗</a></div></section></main>'''
  page(path,lang,t('Éducation médicale et outils interactifs — Dr Andrei Bursuc','Medical education and interactive tools — Dr Andrei Bursuc'),t('Explorateurs des nerfs, blocs moteurs et muscles en échographie : outils interactifs en EMG et neuro-orthopédie.','Nerve explorers, motor blocks and ultrasound muscles: interactive tools for EMG and neuro-orthopaedics.'),body,active='edu',alternate='en/education/index.html' if fr else 'education/index.html')
  for slug,file,tf,te,df,de,badge,category in TOOLS:
+  if slug=='finger-mechanics':continue  # Full-page model with its own bilingual navigation
   toolpath=('education/' if fr else 'en/education/')+slug+'/index.html';tr=lambda x:rel(toolpath,x)
   toolurl=tr('tools/'+file)+('?lang='+lang if file=='upper-limb.html' else '')
   body=f'''<main id="main"><div class="wrap tool-top"><div><a class="back" href="{tr(path)}">← {t('Tous les outils','All tools')}</a><h1>{t(tf,te)}</h1></div><a class="button secondary" href="{toolurl}">{t('Ouvrir en pleine page','Open full page')} ↗</a></div><iframe class="tool-frame" src="{toolurl}" title="{esc(t(tf,te))}" allow="fullscreen" allowfullscreen></iframe></main>'''
